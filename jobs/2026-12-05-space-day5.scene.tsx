@@ -144,7 +144,7 @@ export default makeScene2D(function* (view) {
         opacity={0}
       />
       <Node ref={earth1} position={[0, -260]}>
-        <Circle size={720} fill={'transparent'} stroke={SKY} lineWidth={6} opacity={0.5} />
+        <Circle size={720} fill={'#00000000'} stroke={SKY} lineWidth={6} opacity={0.5} />
         <Circle ref={earthGlow} size={520} fill={SKY} opacity={0.25} />
         <Circle size={380} fill={'#0EA5E9'} />
         <Circle size={120} fill={GREEN} position={[-90, -60]} />
@@ -184,7 +184,7 @@ export default makeScene2D(function* (view) {
         opacity={0}
       />
       <Node ref={mathCircle} opacity={0} scale={0.92} position={[0, -300]}>
-        <Circle size={420} fill={'transparent'} stroke={SKY} lineWidth={10} />
+        <Circle size={420} fill={'#00000000'} stroke={SKY} lineWidth={10} />
         <Circle size={36} fill={GREEN} position={[210, 0]} />
         <Txt
           text={'r = 6,378 km'}

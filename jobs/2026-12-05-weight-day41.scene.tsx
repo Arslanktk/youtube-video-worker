@@ -351,7 +351,7 @@ export default makeScene2D(function* (view) {
       <Circle
         ref={ringB}
         size={380}
-        fill={'transparent'}
+        fill={'#00000000'}
         stroke={TEAL}
         lineWidth={6}
         position={[0, -420]}
