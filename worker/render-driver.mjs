@@ -91,10 +91,34 @@ async function getJson(url, tries = 40) {
 let msgId = 0;
 const pending = new Map();
 let ws;
+// A CDP round-trip that never answers must fail fast instead of hanging
+// the driver forever: the render poll loop's TIMEOUT_MS check is only
+// reached after each evaluate() returns, so a stuck evaluate used to
+// block the queue indefinitely (Space Day 5 hung 3 times this way).
+const CDP_TIMEOUT_MS = Number(process.env.CDP_TIMEOUT_MS ?? 60000);
 function send(method, params = {}) {
   return new Promise((resolve, reject) => {
     const id = ++msgId;
-    pending.set(id, {resolve, reject});
+    const timer = setTimeout(() => {
+      if (pending.has(id)) {
+        pending.delete(id);
+        reject(
+          new Error(
+            `CDP call timed out after ${CDP_TIMEOUT_MS}ms: ${method}`,
+          ),
+        );
+      }
+    }, CDP_TIMEOUT_MS);
+    pending.set(id, {
+      resolve: v => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      reject: e => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    });
     ws.send(JSON.stringify({id, method, params}));
   });
 }
@@ -156,9 +180,31 @@ async function main() {
     if (!page) throw new Error('no page target');
     ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
-      ws.onopen = res;
-      ws.onerror = rej;
+      const timer = setTimeout(
+        () => rej(new Error('WebSocket to Chrome did not open within 30s')),
+        30000,
+      );
+      ws.onopen = () => {
+        clearTimeout(timer);
+        res();
+      };
+      ws.onerror = e => {
+        clearTimeout(timer);
+        rej(e);
+      };
+      ws.onclose = () => {
+        clearTimeout(timer);
+        rej(new Error('WebSocket to Chrome closed before opening'));
+      };
     });
+    // A dead connection must fail pending calls instead of leaving them
+    // hanging forever.
+    ws.onclose = () => {
+      for (const [, p] of pending) {
+        p.reject(new Error('WebSocket to Chrome closed'));
+      }
+      pending.clear();
+    };
     ws.onmessage = ev => {
       const msg = JSON.parse(ev.data);
       if (msg.id && pending.has(msg.id)) {

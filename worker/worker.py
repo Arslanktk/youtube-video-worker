@@ -59,7 +59,9 @@ VOICES = os.environ.get(
 )
 WORKER_PYTHON = os.environ.get("WORKER_PYTHON", sys.executable)
 VITE_PORT = 9000
-RENDER_TIMEOUT_MS = 60 * 60 * 1000
+# A normal render takes ~2 min. 20 min is generous; the old 60 min let a
+# hung render block the queue for an hour before failing (Space Day 5).
+RENDER_TIMEOUT_MS = 20 * 60 * 1000
 
 LOG_FILE = os.path.join(REPO, "worker.log")
 _vite_proc = None
@@ -92,6 +94,50 @@ def run_checked(cmd, cwd=None, env=None, timeout=None, step=""):
         tail = (r.stderr or r.stdout or "")[-1500:]
         raise RuntimeError(f"step {step!r} failed (exit {r.returncode}): {tail}")
     return r
+
+
+def run_streamed(cmd, cwd=None, env=None, timeout=None):
+    """Run a command, forwarding its stdout/stderr live line by line,
+    and return (returncode, captured_text). Used for the render driver:
+    with plain capture_output a stalled driver left no trace in the log
+    at all, so a hang was invisible until someone cancelled the run."""
+    import queue
+    import threading
+
+    merged = dict(os.environ)
+    if env:
+        merged.update(env)
+    p = subprocess.Popen(
+        cmd, cwd=cwd, env=merged,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, bufsize=1,
+    )
+    q = queue.Queue()
+
+    def _reader():
+        for line in p.stdout:
+            q.put(line)
+        q.put(None)  # EOF
+
+    threading.Thread(target=_reader, daemon=True).start()
+    lines = []
+    deadline = time.time() + timeout if timeout else None
+    while True:
+        try:
+            item = q.get(timeout=2)
+        except queue.Empty:
+            item = ""
+        if item is None:
+            break
+        if item:
+            print(item, end="", flush=True)
+            lines.append(item)
+        if deadline is not None and time.time() > deadline:
+            p.kill()
+            p.wait()
+            raise subprocess.TimeoutExpired(cmd, timeout)
+    p.wait()
+    return p.returncode, "".join(lines)
 
 
 def ffprobe_duration(path):
@@ -225,18 +271,24 @@ def process_job(job_path):
         steps.append("scene built")
 
         # 4. Render (silent video; audio is muxed on afterwards).
+        # Streamed, not captured: a stalled driver must leave a visible
+        # trail in the log instead of vanishing silently.
         ensure_vite()
         raw_video = os.path.join(RENDER_DIR, "output", "project.mp4")
         if os.path.exists(raw_video):
             os.remove(raw_video)
-        run_checked(
+        rc, driver_out = run_streamed(
             ["node", os.path.join(HERE, "render-driver.mjs"), "--render"],
             cwd=RENDER_DIR,
             env={"RENDER_TIMEOUT_MS": str(RENDER_TIMEOUT_MS),
                  "MC_PROJECT": RENDER_DIR},
             timeout=(RENDER_TIMEOUT_MS // 1000) + 600,
-            step="motion canvas render",
         )
+        if rc != 0:
+            tail = driver_out[-1500:]
+            raise RuntimeError(
+                f"step 'motion canvas render' failed (exit {rc}): {tail}"
+            )
         if not os.path.exists(raw_video) or ffprobe_duration(raw_video) <= 0:
             raise RuntimeError("render produced no readable project.mp4")
         steps.append("render done")
