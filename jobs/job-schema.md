@@ -21,17 +21,69 @@ uploads anything; the finished video and report land in `out/`.
 | `scenes` | array | One scene per narration segment, same order, same count |
 | `endCard` | object | `{title, line}`, shown on the final 2 second hold |
 
-## Scene fields
+## The scene file (v2: the job carries the complete scene)
+
+The worker does NOT generate a scene from data any more. Every job
+ships its own complete Motion Canvas scene as a `.tsx` file next to
+the job JSON, named `<job-id>.scene.tsx` (or the path in the job's
+optional `"scene_file"` field, relative to the job file). The worker
+drops that file into the render project as
+`render/src/scenes/worker-scene.tsx` and renders it with the
+existing render driver. The scene file moves to `jobs/done/` or
+`jobs/failed/` with the job JSON, so the record of what rendered
+stays together.
+
+The scene is a normal Motion Canvas scene (`makeScene2D`), in the
+house style of the local `day10.tsx` / `day41.tsx` scenes: real hero
+images, animated graphics, one headline per frame, a new visual
+element every 2-3 seconds, hard cuts (0.05 s opacity swap) between
+acts, static logo top-left, caption bar at the bottom. It reads
+timing and text from `../job-data`, which the worker writes from
+the measured narration:
+
+| JOB field | Meaning |
+|---|---|
+| `JOB.brand` | `{background, accent, panel}` from the job |
+| `JOB.logo`, `JOB.logoWidth` | Logo path (`/img/...`) and width, or `null` |
+| `JOB.intro`, `JOB.hold`, `JOB.gap` | `0.5`, `2.0`, `0.2` seconds |
+| `JOB.scenes[i].id` | Scene id from the job |
+| `JOB.scenes[i].duration` | Measured narration segment + 0.2 s gap. Time every act from this; never hard-code act lengths |
+| `JOB.scenes[i].caption` | Bottom caption text for the act, already text-fitted (2 lines max) |
+| `JOB.captionFontSize` | One uniform caption size for the whole job |
+| `JOB.endCard` | `{title, line, titleFontSize, lineFontSize}`, already text-fitted |
+
+Timeline contract: the scene must last exactly
+`intro + sum(scene durations) + hold` seconds. The 0.35 s act
+transition (hard cut + caption swap) is absorbed inside each act's
+duration, and the end card hold is `JOB.hold`. The example scene
+(`jobs/examples/example-space-day4.scene.tsx`) shows the exact
+pattern: deduct the transition cost from the first beat of each
+act, 0.05 s per in-act visual swap from the following beat.
+
+## Scene fields (in the job JSON)
 
 | Field | Type | Meaning |
 |---|---|---|
 | `id` | string | Scene id, e.g. `"opening"`, `"width"` |
-| `headline` | string | The one headline on the frame. Keep it short; it wraps at 960 px, about 12 words maximum |
-| `subline` | string, optional | Small line above the headline, in the accent colour |
-| `caption` | string, optional | Bottom caption bar text. Keep under 80 characters |
-| `bigNumber` | string, optional | One huge number, centred. Keep it 10 characters or fewer or it overflows |
-| `image` | string or null | Basename of a picture in `jobs/assets/<job-id>/`. Landscape crop 1152x752. `null` means programmatic graphics only |
-| `stats` | array, optional | `[{label, sub}]` rows, shown under the headline. A scene uses either `image`, `stats` or `bigNumber`, not two at once |
+| `caption` | string, optional | Bottom caption bar text for the act. The worker wraps it to at most 2 lines and shrinks it until it fits; keep it short |
+
+The headline, subline, numbers, stats, charts and images all live
+in the scene file, not in the job JSON. Measure every headline in
+the scene with PIL against the real Poppins TTFs in
+`render/public/fonts/` before writing it: no line may be wider than
+960 px at its font size. The frame check also fails the job if any
+bright text touches the frame edges, so an overflow can never slip
+through silently.
+
+## Images
+
+Scene images live in `jobs/assets/<job-id>/` and are copied into
+`render/public/img/` before the render. The scene references them
+as `/img/<basename>`. Landscape crop 1152x752 (the house crop).
+Every `/img/<name>` the scene references must resolve to a file in
+`render/public/img/` (logos, already in the repo) or in the job's
+assets folder, or the job is rejected. Never reuse a picture across
+two jobs; each job ships its own images.
 
 ## Optional fields (carried through for Muse, not used by the worker)
 
@@ -78,17 +130,26 @@ scene files and pick the panel as a darker shade of the background.
 ## Rules the worker enforces (job rejected if broken)
 
 - Narration segments and scenes must match 1:1 and in the same order.
+- Every job must carry its scene file (`<job-id>.scene.tsx` next to
+  the job JSON, or the path in `"scene_file"`). No scene file, no render.
 - Total video length (0.5 s intro + narration + 0.2 s gap per scene +
   2.0 s hold) must be 60 seconds or under for a Short. The worker warns
   but still renders if it is over; Muse must not upload a Short over
   60 seconds.
-- Banned text anywhere in the title, narration, headlines, sublines,
-  captions or stats: the word "hook", and the phrase "free calculator".
-  The job is rejected, not rendered.
-- Every image file must exist in `jobs/assets/<job-id>/` before the job
-  is picked up. Never reuse a picture across two jobs; each job ships
+- Banned text anywhere in the title, narration, captions, end card or
+  the scene file: the word "hook", and the phrase "free calculator".
+  The job is rejected, not rendered. The worker scans the whole
+  scene file, so the banned words must not appear in it even in
+  comments; scrub them out when adapting a local scene file.
+- Every image file the scene references must exist in
+  `render/public/img/` or `jobs/assets/<job-id>/` before the job is
+  picked up. Never reuse a picture across two jobs; each job ships
   its own images.
 - One voice per video, the whole video. Never splice two voices.
+- Text fit: no headline or caption may run off the frame. Measure
+  headlines with PIL against the real Poppins TTFs; the worker fits
+  captions and the end card and fails the job if any bright text
+  touches the frame edges.
 
 ## What the worker returns
 

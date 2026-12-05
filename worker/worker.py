@@ -297,6 +297,10 @@ def process_job(job_path):
     dest = DONE_DIR if report["status"] == "ready" else FAILED_DIR
     os.makedirs(dest, exist_ok=True)
     shutil.move(job_path, os.path.join(dest, os.path.basename(job_path)))
+    # The scene file is part of the job record; move it with the job.
+    scene_src = os.path.join(JOBS_DIR, f"{job_id}.scene.tsx")
+    if os.path.exists(scene_src):
+        shutil.move(scene_src, os.path.join(dest, os.path.basename(scene_src)))
     log(f"job {job_id} -> {os.path.basename(dest)}/, report {report_path}")
     return report["status"]
 

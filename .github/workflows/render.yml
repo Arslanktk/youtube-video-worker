@@ -133,7 +133,13 @@ jobs:
 
       - name: Copy the example job (manual smoke test only)
         if: ${{ inputs.test_example }}
-        run: cp jobs/examples/example-space-day4.json jobs/2026-12-06-space-day4.json
+        run: |
+          cp jobs/examples/example-space-day4.json jobs/2026-12-06-space-day4.json
+          cp jobs/examples/example-space-day4.scene.tsx jobs/2026-12-06-space-day4.scene.tsx
+          if [ -d jobs/examples/assets/2026-12-06-space-day4 ]; then
+            mkdir -p jobs/assets
+            cp -r jobs/examples/assets/2026-12-06-space-day4 jobs/assets/
+          fi
 
       - name: Render one job
         run: |
