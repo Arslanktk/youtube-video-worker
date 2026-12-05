@@ -198,7 +198,7 @@ jobs:
         run: |
           git config user.name "video-worker"
           git config user.email "video-worker@users.noreply.github.com"
-          git add jobs/done jobs/failed
+          git add -A jobs
           if git diff --cached --quiet; then
             echo "No job move to commit."
             exit 0
