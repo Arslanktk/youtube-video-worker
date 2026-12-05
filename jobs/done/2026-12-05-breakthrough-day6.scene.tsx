@@ -12,6 +12,7 @@ import {
   createSignal,
   easeInOutSine,
   easeOutCubic,
+  sequence,
   waitFor,
 } from '@motion-canvas/core';
 
@@ -34,12 +35,11 @@ const OLD = '#F87171';
 
 // Breakthrough Engineering Day 6 - 9 Minutes to 80% - But Only 300 Cycles
 // (title.py 100/100; thumbnail "80% IN 9 MIN / 300 CYCLES")
-// Narration: am_fenrir (approved Breakthrough voice; already fenrir).
-// TIMING: segment durations MEASURED from the am_fenrir wavs in
-// day6-breakthrough-ustc/assets/narration/ (opening 6.549,
-// oldway 4.284, newway 13.509, catch 8.953, payoff 2.614).
-// These are final; no re-measure needed unless the narration is
-// regenerated. S = narration + 0.2s gap, except the last.
+// Narration: Kokoro am_adam, speed 1.05 (switched from am_fenrir 5 Dec 2026:
+// the user judged the fenrir render average and asked for a better voice).
+// TIMING: segment durations MEASURED from the am_adam wavs (5 Dec 2026):
+// s1 6.49, s2 4.31, s3 12.22, s4 8.30, s5 2.52 (raw narration).
+// S = narration + 0.2s gap, except the last.
 // Facts (verified 5 Dec 2026, USTC paper): USTC battery charges
 // 20-80% in 9 minutes and still keeps 2,000 cycles; the fast charge
 // (9 minutes) is rated for 300 cycles; at a slower 20-minute charge
@@ -54,13 +54,13 @@ const OLD = '#F87171';
 
 const T = {
   intro: 0.5,
-  s1: 6.749,
-  s2: 4.484,
-  s3: 13.709,
-  s4: 9.153,
-  s5: 2.614,
+  s1: 6.69,
+  s2: 4.51,
+  s3: 12.42,
+  s4: 8.5,
+  s5: 2.52,
   end: 2.0,
-  // Total: 0.5 + 6.749 + 4.484 + 13.709 + 9.153 + 2.614 + 2.0 = 39.21s
+  // Total: 0.5 + 6.69 + 4.51 + 12.42 + 8.5 + 2.52 + 2.0 = 37.14s
 };
 
 export default makeScene2D(function* (view) {
@@ -78,18 +78,38 @@ export default makeScene2D(function* (view) {
 
   // act 1 battery (80% fill)
   const fill1 = createRef<Rect>();
+  const shine1 = createRef<Rect>();
+  const headline1 = createRef<Txt>();
+
+  // act 2 old battery (drains slowly)
+  const fill2 = createRef<Rect>();
+  const headline2 = createRef<Txt>();
 
   // act 3 battery (animated fill) + count-up
   const fill3 = createRef<Rect>();
+  const shine3 = createRef<Rect>();
+  const headline3 = createRef<Txt>();
   const count80 = createSignal(0);
   const count80Text = createComputed(() =>
     Math.round(count80()).toString(),
   );
+  const count80Num = createRef<Txt>();
   const cycles3 = createRef<Node>();
 
   // act 4 beats
+  const headline4 = createRef<Txt>();
   const slow4 = createRef<Node>();
   const choose4 = createRef<Node>();
+  const redLine = createRef<Txt>();
+
+  // act 5 payoff
+  const headline5 = createRef<Txt>();
+  const follow5 = createRef<Txt>();
+
+  // end card
+  const endLogo = createRef<Img>();
+  const endName = createRef<Txt>();
+  const endNext = createRef<Txt>();
 
   function* swapCaption(text: string) {
     yield* caption().opacity(0, 0.08);
@@ -111,12 +131,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act1} opacity={0}>
       <Txt
+        ref={headline1}
         text={'9 MINUTES TO 80%'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Rect
         width={560}
@@ -136,6 +158,15 @@ export default makeScene2D(function* (view) {
         offset={[-1, 0]}
         position={[-250, -240]}
         scale={[0.8, 1]}
+      />
+      <Rect
+        ref={shine1}
+        width={60}
+        height={220}
+        fill={WHITE}
+        opacity={0.18}
+        rotation={15}
+        position={[-250, -240]}
       />
       <Rect width={30} height={110} radius={12} fill={GREEN} position={[296, -240]} />
       <Txt
@@ -161,12 +192,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act2} opacity={0}>
       <Txt
+        ref={headline2}
         text={'5 HOURS, BEFORE'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Rect
         width={560}
@@ -178,6 +211,7 @@ export default makeScene2D(function* (view) {
         position={[0, -240]}
       />
       <Rect
+        ref={fill2}
         width={500}
         height={220}
         radius={20}
@@ -210,12 +244,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act3} opacity={0}>
       <Txt
+        ref={headline3}
         text={'9 MINUTES, 80%'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Rect
         width={560}
@@ -236,8 +272,18 @@ export default makeScene2D(function* (view) {
         position={[-250, -240]}
         scale={[0, 1]}
       />
+      <Rect
+        ref={shine3}
+        width={60}
+        height={220}
+        fill={WHITE}
+        opacity={0.18}
+        rotation={15}
+        position={[-250, -240]}
+      />
       <Rect width={30} height={110} radius={12} fill={GREEN} position={[296, -240]} />
       <Txt
+        ref={count80Num}
         text={count80Text}
         fontSize={140}
         fontWeight={700}
@@ -278,12 +324,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act4} opacity={0}>
       <Txt
+        ref={headline4}
         text={'BUT ONLY 300 CYCLES'}
         fontSize={56}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Node ref={slow4} opacity={0} scale={0.92}>
         <Txt
@@ -313,6 +361,7 @@ export default makeScene2D(function* (view) {
           position={[0, -60]}
         />
         <Txt
+          ref={redLine}
           text={'9 MIN, 300 CYCLES'}
           fontSize={48}
           fontWeight={700}
@@ -328,20 +377,24 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act5} opacity={0}>
       <Txt
+        ref={headline5}
         text={'9 MINUTES, 300 CYCLES'}
         fontSize={56}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -380]}
+        position={[0, -350]}
+        opacity={0}
       />
       <Txt
+        ref={follow5}
         text={'FOLLOW FOR MORE'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={GREEN}
-        position={[0, -260]}
+        position={[0, -230]}
+        opacity={0}
       />
     </Node>,
   );
@@ -349,14 +402,16 @@ export default makeScene2D(function* (view) {
   // ---------- end card ----------
   view.add(
     <Node ref={endCard} opacity={0}>
-      <Img src={LOGO} width={280} height={280} position={[0, -480]} />
+      <Img ref={endLogo} src={LOGO} width={280} height={280} position={[0, -450]} opacity={0} />
       <Txt
+        ref={endName}
         text={'BREAKTHROUGH ENGINEERING'}
         fontSize={52}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -220]}
+        position={[0, -190]}
+        opacity={0}
       />
       <Txt
         text={'New Shorts every day'}
@@ -367,12 +422,14 @@ export default makeScene2D(function* (view) {
         position={[0, -120]}
       />
       <Txt
+        ref={endNext}
         text={'NEXT: 1,000 KM ON ONE CHARGE'}
         fontSize={34}
         fontWeight={600}
         fontFamily={FONT}
         fill={GREEN}
-        position={[0, -20]}
+        position={[0, 10]}
+        opacity={0}
       />
     </Node>,
   );
@@ -410,7 +467,9 @@ export default makeScene2D(function* (view) {
     </Rect>,
   );
 
-  // ---------- timeline ----------
+  // ---------- timeline (am_adam timing; each act = narration + 0.2s gap,
+  // the 0.2s caption swap fills the gap, so the main animation runs
+  // T.sN - 0.2 and the act total is exactly T.sN) ----------
   yield* all(
     logo().opacity(1, 0.4),
     panel().position.y(785, 0.5, easeOutCubic),
@@ -418,58 +477,106 @@ export default makeScene2D(function* (view) {
   );
   act1().opacity(1);
   yield* all(
+    headline1().opacity(1, 0.5, easeOutCubic),
+    headline1().position.y(-700, 0.5, easeOutCubic),
+    shine1().position.x(250, T.s1, easeOutCubic),
     act1().scale(1.04, T.s1, easeInOutSine),
     waitFor(T.s1),
   );
 
-  // HARD CUT to act 2
+  // HARD CUT to act 2: the old battery slowly drains
   bg().fill(BG2);
   act1().opacity(0);
   act2().opacity(1);
   yield* swapCaption('Five hours to reach twenty');
   yield* all(
-    act2().scale(1.04, T.s2, easeInOutSine),
-    waitFor(T.s2),
+    headline2().opacity(1, 0.5, easeOutCubic),
+    headline2().position.y(-700, 0.5, easeOutCubic),
+    fill2().scale.x(0.12, T.s2 - 0.2, easeInOutSine),
+    act2().scale(1.04, T.s2 - 0.2, easeInOutSine),
+    waitFor(T.s2 - 0.2),
   );
 
-  // HARD CUT to act 3
+  // HARD CUT to act 3: the battery fills, the count climbs, shine sweeps
   bg().fill(BG3);
   act2().opacity(0);
   act3().opacity(1);
   yield* swapCaption('Nine minutes, still 2,000 cycles');
   yield* all(
+    headline3().opacity(1, 0.5, easeOutCubic),
+    headline3().position.y(-700, 0.5, easeOutCubic),
     fill3().scale.x(0.8, 6.0, easeOutCubic),
     count80(80, 6.0, easeOutCubic),
+    shine3().position.x(250, 6.0, easeOutCubic),
     waitFor(6.0),
   );
-  yield* all(popIn(cycles3), waitFor(7.309));
+  yield* all(
+    popIn(cycles3),
+    sequence(
+      0.5,
+      count80Num().scale(1.08, 0.4, easeOutCubic),
+      count80Num().scale(1, 0.4, easeOutCubic),
+    ),
+    waitFor(T.s3 - 0.2 - 6.0),
+  );
 
-  // HARD CUT to act 4
+  // HARD CUT to act 4: two beats, headline slides in with the first
   bg().fill(BG4);
   act3().opacity(0);
   act4().opacity(1);
   yield* swapCaption('Speed or life, you choose');
-  yield* popIn(slow4);
-  yield* waitFor(4.5);
-  yield* all(popIn(choose4), waitFor(4.153));
+  yield* all(
+    headline4().opacity(1, 0.5, easeOutCubic),
+    headline4().position.y(-700, 0.5, easeOutCubic),
+    popIn(slow4),
+    waitFor(4.2),
+  );
+  yield* all(
+    popIn(choose4),
+    sequence(
+      0.5,
+      redLine().scale(1.08, 0.4, easeOutCubic),
+      redLine().scale(1, 0.4, easeOutCubic),
+    ),
+    waitFor(4.1),
+  );
 
-  // HARD CUT to act 5
+  // HARD CUT to act 5: headline and follow slide in staggered
   bg().fill(BG5);
   act4().opacity(0);
   act5().opacity(1);
   yield* swapCaption('Follow for more breakthroughs');
   yield* all(
-    act5().scale(1.04, T.s5, easeInOutSine),
-    waitFor(T.s5),
+    headline5().opacity(1, 0.4, easeOutCubic),
+    headline5().position.y(-380, 0.4, easeOutCubic),
+    follow5().opacity(1, 0.4, easeOutCubic),
+    follow5().position.y(-260, 0.4, easeOutCubic),
+    act5().scale(1.04, T.s5 - 0.2, easeInOutSine),
+    waitFor(T.s5 - 0.2),
   );
 
-  // end card (hard cut back to BG1)
+  // end card (hard cut back to BG1): logo, name and next stagger in
   bg().fill(BG1);
   act5().opacity(0);
   endCard().opacity(1, 0.4);
   yield* all(
     panel().opacity(0, 0.2),
     caption().opacity(0, 0.2),
+    sequence(
+      0.1,
+      all(
+        endLogo().opacity(1, 0.3, easeOutCubic),
+        endLogo().position.y(-480, 0.3, easeOutCubic),
+      ),
+      all(
+        endName().opacity(1, 0.3, easeOutCubic),
+        endName().position.y(-220, 0.3, easeOutCubic),
+      ),
+      all(
+        endNext().opacity(1, 0.3, easeOutCubic),
+        endNext().position.y(-20, 0.3, easeOutCubic),
+      ),
+    ),
     waitFor(T.end),
   );
 });
