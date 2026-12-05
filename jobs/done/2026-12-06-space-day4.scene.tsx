@@ -309,29 +309,19 @@ export default makeScene2D(function* (view) {
         opacity={0}
         scale={0.92}
       />
+      {/* NOTE: do NOT build this row with a <Layout>. A Layout flattens
+          Node-wrapped Rect+Txt children into one row, so the 109 texts
+          land beside their boxes and the whole row runs off both frame
+          edges. Explicit positions keep each 109 centred inside its box. */}
       <Node ref={blocks3} opacity={0} scale={0.92}>
-        <Layout
-          layout
-          direction={'row'}
-          gap={28}
-          alignItems={'center'}
-          position={[0, -80]}
-        >
-          <Node>
-            <Rect width={220} height={220} radius={28} fill={panel} stroke={accent} lineWidth={4} />
-            <Txt text={'109'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={WHITE} />
-          </Node>
-          <Txt text={'×'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={accent} />
-          <Node>
-            <Rect width={220} height={220} radius={28} fill={panel} stroke={accent} lineWidth={4} />
-            <Txt text={'109'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={WHITE} />
-          </Node>
-          <Txt text={'×'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={accent} />
-          <Node>
-            <Rect width={220} height={220} radius={28} fill={panel} stroke={accent} lineWidth={4} />
-            <Txt text={'109'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={WHITE} />
-          </Node>
-        </Layout>
+        <Rect width={220} height={220} radius={28} fill={panel} stroke={accent} lineWidth={4} position={[-320, -80]} />
+        <Txt text={'109'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={WHITE} position={[-320, -80]} />
+        <Txt text={'×'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={accent} position={[-160, -80]} />
+        <Rect width={220} height={220} radius={28} fill={panel} stroke={accent} lineWidth={4} position={[0, -80]} />
+        <Txt text={'109'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={WHITE} position={[0, -80]} />
+        <Txt text={'×'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={accent} position={[160, -80]} />
+        <Rect width={220} height={220} radius={28} fill={panel} stroke={accent} lineWidth={4} position={[320, -80]} />
+        <Txt text={'109'} fontSize={84} fontWeight={700} fontFamily={FONT} fill={WHITE} position={[320, -80]} />
       </Node>
       <Node ref={cubed3} opacity={0} scale={0.92}>
         <Txt
