@@ -13,6 +13,7 @@ import {
   createSignal,
   easeInOutSine,
   easeOutCubic,
+  sequence,
   waitFor,
 } from '@motion-canvas/core';
 
@@ -34,11 +35,11 @@ const MUTED = '#94A3B8';
 const PANEL = '#12263A';
 
 // Space and Maths Day 5 - Walk 40,075 km and You Circle the Earth
-// Narration: Kokoro am_fenrir (approved voice from Day 4).
-// TIMING: segment durations measured from the original am_adam wavs
-// (opening 8.795, maths 10.2, walk 10.195, reality 7.64, payoff 7.675).
-// RE-MEASURE after re-narration with am_fenrir and adjust T before the
-// fed-scene job is built. S = narration + 0.2s gap, except the last.
+// Narration: Kokoro am_adam, speed 1.0 (switched from am_fenrir 5 Dec 2026:
+// the user judged the fenrir render average and asked for a better voice).
+// TIMING: segment durations MEASURED from the am_adam wavs (5 Dec 2026):
+// s1 8.17, s2 9.54, s3 9.49, s4 7.32, s5 7.17 (raw narration).
+// S = narration + 0.2s gap, except the last.
 // Facts (verified 4 Dec 2026, Wikipedia + Bhanzu + calculation):
 // equatorial circumference 40,075 km = 2 x pi x 6,378.137 km;
 // at 5 km/h that is 8,015 hours = 333.96 days, stated as 334 days.
@@ -51,13 +52,13 @@ const PANEL = '#12263A';
 
 const T = {
   intro: 0.5,
-  s1: 8.995,
-  s2: 10.4,
-  s3: 10.395,
-  s4: 7.84,
-  s5: 7.675,
+  s1: 8.37,
+  s2: 9.74,
+  s3: 9.69,
+  s4: 7.52,
+  s5: 7.17,
   end: 2.0,
-  // Total: 0.5 + 8.995 + 10.4 + 10.395 + 7.84 + 7.675 + 2.0 = 47.81s
+  // Total: 0.5 + 8.37 + 9.74 + 9.69 + 7.52 + 7.17 + 2.0 = 44.99s
 };
 
 export default makeScene2D(function* (view) {
@@ -74,13 +75,19 @@ export default makeScene2D(function* (view) {
   const endCard = createRef<Node>();
 
   const earth1 = createRef<Node>();
+  const headline1 = createRef<Txt>();
+  const earthGlow = createRef<Circle>();
+  const bigNum = createRef<Txt>();
 
   // act 2 beats
+  const headline2 = createRef<Txt>();
   const mathCircle = createRef<Node>();
   const mathFormula = createRef<Node>();
   const mathResult = createRef<Node>();
+  const result2 = createRef<Txt>();
 
   // act 3 beats
+  const headline3 = createRef<Txt>();
   const divLine = createRef<Node>();
   const hoursLine = createRef<Node>();
   const daysCount = createRef<Node>();
@@ -88,11 +95,24 @@ export default makeScene2D(function* (view) {
   const count334Text = createComputed(() =>
     Math.round(count334()).toString(),
   );
+  const countNum = createRef<Txt>();
 
   // act 4 beats
+  const headline4 = createRef<Txt>();
   const needBoats = createRef<Node>();
   const needSleep = createRef<Node>();
   const needFood = createRef<Node>();
+  const answer4 = createRef<Txt>();
+
+  // act 5 payoff
+  const line5a = createRef<Txt>();
+  const line5b = createRef<Txt>();
+  const line5c = createRef<Txt>();
+
+  // end card
+  const endLogo = createRef<Img>();
+  const endName = createRef<Txt>();
+  const endNext = createRef<Txt>();
 
   function* swapCaption(text: string) {
     yield* caption().opacity(0, 0.08);
@@ -114,21 +134,24 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act1} opacity={0}>
       <Txt
+        ref={headline1}
         text={'WALK AROUND THE EARTH'}
         fontSize={56}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Node ref={earth1} position={[0, -260]}>
         <Circle size={720} fill={'transparent'} stroke={SKY} lineWidth={6} opacity={0.5} />
-        <Circle size={520} fill={SKY} opacity={0.25} />
+        <Circle ref={earthGlow} size={520} fill={SKY} opacity={0.25} />
         <Circle size={380} fill={'#0EA5E9'} />
         <Circle size={120} fill={GREEN} position={[-90, -60]} />
         <Circle size={80} fill={GREEN} position={[100, 80]} />
       </Node>
       <Txt
+        ref={bigNum}
         text={'40,075'}
         fontSize={170}
         fontWeight={700}
@@ -151,12 +174,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act2} opacity={0}>
       <Txt
+        ref={headline2}
         text={'ONE CIRCLE'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Node ref={mathCircle} opacity={0} scale={0.92} position={[0, -300]}>
         <Circle size={420} fill={'transparent'} stroke={SKY} lineWidth={10} />
@@ -182,6 +207,7 @@ export default makeScene2D(function* (view) {
       </Node>
       <Node ref={mathResult} opacity={0} scale={0.92}>
         <Txt
+          ref={result2}
           text={'= 40,075 KM'}
           fontSize={110}
           fontWeight={700}
@@ -197,12 +223,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act3} opacity={0}>
       <Txt
+        ref={headline3}
         text={'334 DAYS ON FOOT'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Node ref={divLine} opacity={0} scale={0.92}>
         <Txt
@@ -226,6 +254,7 @@ export default makeScene2D(function* (view) {
       </Node>
       <Node ref={daysCount} opacity={0} scale={0.92}>
         <Txt
+          ref={countNum}
           text={count334Text}
           fontSize={220}
           fontWeight={700}
@@ -249,12 +278,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act4} opacity={0}>
       <Txt
+        ref={headline4}
         text={'NOT A TRAVEL PLAN'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Node ref={needBoats} opacity={0} scale={0.92}>
         <Circle size={200} fill={SKY} opacity={0.25} position={[-280, -260]} />
@@ -290,12 +321,14 @@ export default makeScene2D(function* (view) {
         />
       </Node>
       <Txt
+        ref={answer4}
         text={'A MATHS ANSWER'}
         fontSize={48}
         fontWeight={600}
         fontFamily={FONT}
         fill={MUTED}
         position={[0, 380]}
+        opacity={0}
       />
     </Node>,
   );
@@ -304,28 +337,34 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act5} opacity={0}>
       <Txt
+        ref={line5a}
         text={'40,075 KM AROUND'}
         fontSize={96}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -380]}
+        position={[0, -350]}
+        opacity={0}
       />
       <Txt
+        ref={line5b}
         text={'334 DAYS'}
         fontSize={110}
         fontWeight={700}
         fontFamily={FONT}
         fill={GREEN}
-        position={[0, -200]}
+        position={[0, -170]}
+        opacity={0}
       />
       <Txt
+        ref={line5c}
         text={'ONE STEADY WALK'}
         fontSize={48}
         fontWeight={600}
         fontFamily={FONT}
         fill={SKY}
-        position={[0, -60]}
+        position={[0, -30]}
+        opacity={0}
       />
     </Node>,
   );
@@ -333,14 +372,16 @@ export default makeScene2D(function* (view) {
   // ---------- end card ----------
   view.add(
     <Node ref={endCard} opacity={0}>
-      <Img src={LOGO} width={280} height={280} position={[0, -480]} />
+      <Img ref={endLogo} src={LOGO} width={280} height={280} position={[0, -450]} opacity={0} />
       <Txt
+        ref={endName}
         text={'SPACE AND MATHS'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -220]}
+        position={[0, -190]}
+        opacity={0}
       />
       <Txt
         text={'New Shorts every day'}
@@ -351,12 +392,14 @@ export default makeScene2D(function* (view) {
         position={[0, -120]}
       />
       <Txt
+        ref={endNext}
         text={'NEXT: YOU NEED 11.2 KM/S TO ESCAPE'}
         fontSize={34}
         fontWeight={600}
         fontFamily={FONT}
         fill={SKY}
-        position={[0, -20]}
+        position={[0, 10]}
+        opacity={0}
       />
     </Node>,
   );
@@ -394,7 +437,7 @@ export default makeScene2D(function* (view) {
     </Rect>,
   );
 
-  // ---------- timeline ----------
+  // ---------- timeline (am_adam timing; internal beats sum to T.sN) ----------
   yield* all(
     logo().opacity(1, 0.4),
     panel().position.y(785, 0.5, easeOutCubic),
@@ -402,7 +445,19 @@ export default makeScene2D(function* (view) {
   );
   act1().opacity(1);
   yield* all(
+    headline1().opacity(1, 0.5, easeOutCubic),
+    headline1().position.y(-700, 0.5, easeOutCubic),
     earth1().scale(1.06, T.s1, easeInOutSine),
+    sequence(
+      0.5,
+      earthGlow().opacity(0.45, 1.5, easeInOutSine),
+      earthGlow().opacity(0.25, 1.5, easeInOutSine),
+    ),
+    sequence(
+      1.0,
+      bigNum().scale(1.05, 0.5, easeOutCubic),
+      bigNum().scale(1, 0.5, easeOutCubic),
+    ),
     waitFor(T.s1),
   );
 
@@ -411,25 +466,46 @@ export default makeScene2D(function* (view) {
   act1().opacity(0);
   act2().opacity(1);
   yield* swapCaption('2 times pi times 6,378 km');
-  yield* popIn(mathCircle);
-  yield* waitFor(3.2);
+  yield* all(
+    headline2().opacity(1, 0.5, easeOutCubic),
+    headline2().position.y(-700, 0.5, easeOutCubic),
+    popIn(mathCircle),
+    waitFor(2.9),
+  );
   yield* popIn(mathFormula);
-  yield* waitFor(3.2);
-  yield* all(popIn(mathResult), waitFor(3.6));
+  yield* waitFor(2.9);
+  yield* all(
+    popIn(mathResult),
+    sequence(
+      0.5,
+      result2().scale(1.08, 0.4, easeOutCubic),
+      result2().scale(1, 0.4, easeOutCubic),
+    ),
+    waitFor(3.64),
+  );
 
   // HARD CUT to act 3
   bg().fill(BG3);
   act2().opacity(0);
   act3().opacity(1);
   yield* swapCaption('8,015 hours, no stopping');
-  yield* popIn(divLine);
-  yield* waitFor(3.0);
+  yield* all(
+    headline3().opacity(1, 0.5, easeOutCubic),
+    headline3().position.y(-700, 0.5, easeOutCubic),
+    popIn(divLine),
+    waitFor(2.8),
+  );
   yield* popIn(hoursLine);
-  yield* waitFor(3.0);
+  yield* waitFor(2.8);
   yield* all(
     popIn(daysCount),
-    count334(334, 3.4, easeOutCubic),
-    waitFor(3.895),
+    count334(334, 3.2, easeOutCubic),
+    sequence(
+      3.2,
+      countNum().scale(1.06, 0.3, easeOutCubic),
+      countNum().scale(1, 0.3, easeOutCubic),
+    ),
+    waitFor(3.49),
   );
 
   // HARD CUT to act 4
@@ -437,29 +513,67 @@ export default makeScene2D(function* (view) {
   act3().opacity(0);
   act4().opacity(1);
   yield* swapCaption('Boats, sleep and food needed');
-  yield* popIn(needBoats);
-  yield* waitFor(2.4);
+  yield* all(
+    headline4().opacity(1, 0.5, easeOutCubic),
+    headline4().position.y(-700, 0.5, easeOutCubic),
+    popIn(needBoats),
+    waitFor(2.2),
+  );
   yield* popIn(needSleep);
-  yield* waitFor(2.4);
-  yield* all(popIn(needFood), waitFor(2.64));
+  yield* waitFor(2.2);
+  yield* all(
+    popIn(needFood),
+    answer4().opacity(1, 0.4, easeOutCubic),
+    waitFor(2.82),
+  );
 
-  // HARD CUT to act 5
+  // HARD CUT to act 5: the three payoff lines stagger in
   bg().fill(BG5);
   act4().opacity(0);
   act5().opacity(1);
   yield* swapCaption('One steady walk, 334 days');
   yield* all(
+    sequence(
+      0.1,
+      all(
+        line5a().opacity(1, 0.4, easeOutCubic),
+        line5a().position.y(-380, 0.4, easeOutCubic),
+      ),
+      all(
+        line5b().opacity(1, 0.4, easeOutCubic),
+        line5b().position.y(-200, 0.4, easeOutCubic),
+      ),
+      all(
+        line5c().opacity(1, 0.4, easeOutCubic),
+        line5c().position.y(-60, 0.4, easeOutCubic),
+      ),
+    ),
     act5().scale(1.04, T.s5, easeInOutSine),
     waitFor(T.s5),
   );
 
-  // end card (hard cut back to BG1)
+  // end card (hard cut back to BG1): logo, name and next stagger in
   bg().fill(BG1);
   act5().opacity(0);
   endCard().opacity(1, 0.4);
   yield* all(
     panel().opacity(0, 0.2),
     caption().opacity(0, 0.2),
+    sequence(
+      0.1,
+      all(
+        endLogo().opacity(1, 0.3, easeOutCubic),
+        endLogo().position.y(-480, 0.3, easeOutCubic),
+      ),
+      all(
+        endName().opacity(1, 0.3, easeOutCubic),
+        endName().position.y(-220, 0.3, easeOutCubic),
+      ),
+      all(
+        endNext().opacity(1, 0.3, easeOutCubic),
+        endNext().position.y(-20, 0.3, easeOutCubic),
+      ),
+    ),
     waitFor(T.end),
   );
 });

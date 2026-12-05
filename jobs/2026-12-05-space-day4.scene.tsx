@@ -37,12 +37,10 @@ const MUTED = '#94A3B8';
 const PANEL = '#241B4D';
 
 // Space and Maths Day 4 - 1,300,000 Earths Fit Inside the Sun
-// Narration: Kokoro am_fenrir (approved voice from Day 4).
-// TIMING: segment durations measured from the original am_adam wavs
-// (opening 5.625, width 14.145, cube 10.68, volume 12.985, payoff 6.45),
-// scaled +1.9% to the am_fenrir total 50.82s measured in the GitHub
-// smoke test (run 47533142930). RE-MEASURE after re-narration with
-// am_fenrir and adjust T before the fed-scene job is built.
+// Narration: Kokoro am_adam, speed 1.0 (switched from am_fenrir 5 Dec 2026:
+// the user judged the fenrir render average and asked for a better voice).
+// TIMING: segment durations MEASURED from the am_adam wavs (5 Dec 2026):
+// s1 5.06, s2 13.55, s3 9.75, s4 12.29, s5 6.17 (raw narration).
 // S = narration + 0.2s gap, except the last segment.
 // Facts (verified 4 Dec 2026, NASA + BBC Sky at Night + calculation):
 // Sun 1,392,700 km wide, Earth 12,742 km, ratio 109.3, stated as 109;
@@ -57,13 +55,13 @@ const PANEL = '#241B4D';
 
 const T = {
   intro: 0.5,
-  s1: 5.93,
-  s2: 14.61,
-  s3: 11.08,
-  s4: 13.43,
-  s5: 6.57,
+  s1: 5.26,
+  s2: 13.75,
+  s3: 9.95,
+  s4: 12.49,
+  s5: 6.17,
   end: 2.0,
-  // Total: 0.5 + 5.93 + 14.61 + 11.08 + 13.43 + 6.57 + 2.0 = 54.12s
+  // Total: 0.5 + 5.26 + 13.75 + 9.95 + 12.49 + 6.17 + 2.0 = 50.12s
 };
 
 export default makeScene2D(function* (view) {
@@ -80,8 +78,12 @@ export default makeScene2D(function* (view) {
   const endCard = createRef<Node>();
 
   const sun1 = createRef<Node>();
+  const headline1 = createRef<Txt>();
+  const sunGlow = createRef<Circle>();
+  const bigNum = createRef<Txt>();
 
   // act 2 beats
+  const headline2 = createRef<Txt>();
   const beatA = createRef<Node>();
   const beatB = createRef<Node>();
   const beatC = createRef<Node>();
@@ -90,16 +92,32 @@ export default makeScene2D(function* (view) {
   const count109Text = createComputed(() =>
     Math.round(count109()).toString(),
   );
+  const countNum = createRef<Txt>();
 
   // act 3 beats
+  const headline3 = createRef<Txt>();
   const cube = createRef<Node>();
   const formula = createRef<Node>();
   const cubeResult = createRef<Node>();
+  const result3 = createRef<Txt>();
 
   // act 4 beats
+  const headline4 = createRef<Txt>();
   const sunBar = createRef<Rect>();
   const earthBar = createRef<Rect>();
   const volResult = createRef<Node>();
+  const result4 = createRef<Txt>();
+
+  // act 5 payoff
+  const line5a = createRef<Txt>();
+  const line5b = createRef<Txt>();
+  const line5c = createRef<Txt>();
+  const line5d = createRef<Txt>();
+
+  // end card
+  const endLogo = createRef<Img>();
+  const endName = createRef<Txt>();
+  const endNext = createRef<Txt>();
 
   function* swapCaption(text: string) {
     yield* caption().opacity(0, 0.08);
@@ -121,19 +139,22 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act1} opacity={0}>
       <Txt
+        ref={headline1}
         text={'FIT INSIDE THE SUN'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Node ref={sun1} position={[0, -260]}>
-        <Circle size={620} fill={GOLD} opacity={0.25} />
+        <Circle ref={sunGlow} size={620} fill={GOLD} opacity={0.25} />
         <Circle size={460} fill={GOLD} opacity={0.55} />
         <Circle size={340} fill={'#FBBF24'} />
       </Node>
       <Txt
+        ref={bigNum}
         text={'1,300,000'}
         fontSize={170}
         fontWeight={700}
@@ -156,12 +177,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act2} opacity={0}>
       <Txt
+        ref={headline2}
         text={'109 EARTHS ACROSS'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Node ref={beatA} opacity={0} scale={0.92}>
         <Rect width={900} height={110} radius={55} fill={GOLD} position={[0, -420]} />
@@ -197,6 +220,7 @@ export default makeScene2D(function* (view) {
       </Node>
       <Node ref={beatD} opacity={0} scale={0.92}>
         <Txt
+          ref={countNum}
           text={count109Text}
           fontSize={200}
           fontWeight={700}
@@ -220,12 +244,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act3} opacity={0}>
       <Txt
+        ref={headline3}
         text={'GROWS WITH THE CUBE'}
         fontSize={60}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Node ref={cube} opacity={0} scale={0.92} position={[0, -260]}>
         <Rect width={380} height={380} fill={VIOLET} opacity={0.9} />
@@ -269,6 +295,7 @@ export default makeScene2D(function* (view) {
       </Node>
       <Node ref={cubeResult} opacity={0} scale={0.92}>
         <Txt
+          ref={result3}
           text={'= 1.3 MILLION'}
           fontSize={84}
           fontWeight={700}
@@ -284,12 +311,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act4} opacity={0}>
       <Txt
+        ref={headline4}
         text={'CHECK THE VOLUMES'}
         fontSize={60}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -700]}
+        position={[0, -660]}
+        opacity={0}
       />
       <Txt
         text={'SUN'}
@@ -345,6 +374,7 @@ export default makeScene2D(function* (view) {
       />
       <Node ref={volResult} opacity={0} scale={0.92}>
         <Txt
+          ref={result4}
           text={'÷  =  1.3 MILLION'}
           fontSize={72}
           fontWeight={700}
@@ -360,36 +390,44 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act5} opacity={0}>
       <Txt
+        ref={line5a}
         text={'BY VOLUME'}
         fontSize={48}
         fontWeight={700}
         fontFamily={FONT}
         fill={GOLD}
-        position={[0, -560]}
+        position={[0, -530]}
+        opacity={0}
       />
       <Txt
+        ref={line5b}
         text={'1.3 MILLION TIMES'}
         fontSize={96}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -380]}
+        position={[0, -350]}
+        opacity={0}
       />
       <Txt
+        ref={line5c}
         text={'BIGGER'}
         fontSize={120}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -200]}
+        position={[0, -170]}
+        opacity={0}
       />
       <Txt
+        ref={line5d}
         text={'NOT 109 TIMES BIGGER'}
         fontSize={40}
         fontWeight={600}
         fontFamily={FONT}
         fill={MUTED}
-        position={[0, -60]}
+        position={[0, -30]}
+        opacity={0}
       />
     </Node>,
   );
@@ -397,14 +435,16 @@ export default makeScene2D(function* (view) {
   // ---------- end card ----------
   view.add(
     <Node ref={endCard} opacity={0}>
-      <Img src={LOGO} width={280} height={280} position={[0, -480]} />
+      <Img ref={endLogo} src={LOGO} width={280} height={280} position={[0, -450]} opacity={0} />
       <Txt
+        ref={endName}
         text={'SPACE AND MATHS'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -220]}
+        position={[0, -190]}
+        opacity={0}
       />
       <Txt
         text={'New Shorts every day'}
@@ -415,12 +455,14 @@ export default makeScene2D(function* (view) {
         position={[0, -120]}
       />
       <Txt
+        ref={endNext}
         text={'NEXT: THE MOON IS 1.3 SECONDS AWAY'}
         fontSize={34}
         fontWeight={600}
         fontFamily={FONT}
         fill={GOLD}
-        position={[0, -20]}
+        position={[0, 10]}
+        opacity={0}
       />
     </Node>,
   );
@@ -458,7 +500,7 @@ export default makeScene2D(function* (view) {
     </Rect>,
   );
 
-  // ---------- timeline ----------
+  // ---------- timeline (am_adam timing; internal beats sum to T.sN) ----------
   yield* all(
     logo().opacity(1, 0.4),
     panel().position.y(785, 0.5, easeOutCubic),
@@ -466,25 +508,46 @@ export default makeScene2D(function* (view) {
   );
   act1().opacity(1);
   yield* all(
+    headline1().opacity(1, 0.5, easeOutCubic),
+    headline1().position.y(-700, 0.5, easeOutCubic),
     sun1().scale(1.08, T.s1, easeInOutSine),
+    sequence(
+      0.5,
+      sunGlow().opacity(0.45, 1.2, easeInOutSine),
+      sunGlow().opacity(0.25, 1.2, easeInOutSine),
+    ),
+    sequence(
+      1.0,
+      bigNum().scale(1.05, 0.5, easeOutCubic),
+      bigNum().scale(1, 0.5, easeOutCubic),
+    ),
     waitFor(T.s1),
   );
 
-  // HARD CUT to act 2 (four beats, one every ~3.5s)
+  // HARD CUT to act 2 (four beats, one every ~3s)
   bg().fill(BG2);
   act1().opacity(0);
   act2().opacity(1);
   yield* swapCaption('The Sun is 109 times wider');
-  yield* popIn(beatA);
-  yield* waitFor(3.2);
+  yield* all(
+    headline2().opacity(1, 0.5, easeOutCubic),
+    headline2().position.y(-700, 0.5, easeOutCubic),
+    popIn(beatA),
+    waitFor(3.0),
+  );
   yield* popIn(beatB);
-  yield* waitFor(3.2);
+  yield* waitFor(3.0);
   yield* popIn(beatC);
-  yield* waitFor(3.2);
+  yield* waitFor(3.0);
   yield* all(
     popIn(beatD),
-    count109(109, 3.6, easeOutCubic),
-    waitFor(4.11),
+    count109(109, 3.4, easeOutCubic),
+    sequence(
+      3.4,
+      countNum().scale(1.06, 0.3, easeOutCubic),
+      countNum().scale(1, 0.3, easeOutCubic),
+    ),
+    waitFor(4.15),
   );
 
   // HARD CUT to act 3
@@ -492,11 +555,23 @@ export default makeScene2D(function* (view) {
   act2().opacity(0);
   act3().opacity(1);
   yield* swapCaption('109 times 109 times 109');
-  yield* popIn(cube);
-  yield* waitFor(3.5);
+  yield* all(
+    headline3().opacity(1, 0.5, easeOutCubic),
+    headline3().position.y(-700, 0.5, easeOutCubic),
+    popIn(cube),
+    waitFor(3.0),
+  );
   yield* popIn(formula);
-  yield* waitFor(3.5);
-  yield* all(popIn(cubeResult), waitFor(3.58));
+  yield* waitFor(3.0);
+  yield* all(
+    popIn(cubeResult),
+    sequence(
+      0.5,
+      result3().scale(1.08, 0.4, easeOutCubic),
+      result3().scale(1, 0.4, easeOutCubic),
+    ),
+    waitFor(3.65),
+  );
 
   // HARD CUT to act 4
   bg().fill(BG4);
@@ -504,32 +579,76 @@ export default makeScene2D(function* (view) {
   act4().opacity(1);
   yield* swapCaption('Divide them, 1.3 million again');
   yield* all(
-    sunBar().scale.y(1, 3.5, easeOutCubic),
-    waitFor(3.5),
+    headline4().opacity(1, 0.5, easeOutCubic),
+    headline4().position.y(-700, 0.5, easeOutCubic),
+    sunBar().scale.y(1, 3.2, easeOutCubic),
+    waitFor(3.2),
   );
   yield* all(
-    earthBar().scale.y(1, 2.5, easeOutCubic),
-    waitFor(2.5),
+    earthBar().scale.y(1, 2.3, easeOutCubic),
+    waitFor(2.3),
   );
-  yield* all(popIn(volResult), waitFor(6.93));
+  yield* all(
+    popIn(volResult),
+    sequence(
+      0.5,
+      result4().scale(1.08, 0.4, easeOutCubic),
+      result4().scale(1, 0.4, easeOutCubic),
+    ),
+    waitFor(6.99),
+  );
 
-  // HARD CUT to act 5
+  // HARD CUT to act 5: the four payoff lines stagger in
   bg().fill(BG5);
   act4().opacity(0);
   act5().opacity(1);
   yield* swapCaption('1.3 million times bigger');
   yield* all(
+    sequence(
+      0.1,
+      all(
+        line5a().opacity(1, 0.4, easeOutCubic),
+        line5a().position.y(-560, 0.4, easeOutCubic),
+      ),
+      all(
+        line5b().opacity(1, 0.4, easeOutCubic),
+        line5b().position.y(-380, 0.4, easeOutCubic),
+      ),
+      all(
+        line5c().opacity(1, 0.4, easeOutCubic),
+        line5c().position.y(-200, 0.4, easeOutCubic),
+      ),
+      all(
+        line5d().opacity(1, 0.4, easeOutCubic),
+        line5d().position.y(-60, 0.4, easeOutCubic),
+      ),
+    ),
     act5().scale(1.04, T.s5, easeInOutSine),
     waitFor(T.s5),
   );
 
-  // end card (hard cut back to BG1)
+  // end card (hard cut back to BG1): logo, name and next stagger in
   bg().fill(BG1);
   act5().opacity(0);
   endCard().opacity(1, 0.4);
   yield* all(
     panel().opacity(0, 0.2),
     caption().opacity(0, 0.2),
+    sequence(
+      0.1,
+      all(
+        endLogo().opacity(1, 0.3, easeOutCubic),
+        endLogo().position.y(-480, 0.3, easeOutCubic),
+      ),
+      all(
+        endName().opacity(1, 0.3, easeOutCubic),
+        endName().position.y(-220, 0.3, easeOutCubic),
+      ),
+      all(
+        endNext().opacity(1, 0.3, easeOutCubic),
+        endNext().position.y(-20, 0.3, easeOutCubic),
+      ),
+    ),
     waitFor(T.end),
   );
 });

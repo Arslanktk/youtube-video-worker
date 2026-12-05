@@ -93,8 +93,23 @@ export default makeScene2D(function* (view) {
   const valGrape = createRef<Txt>();
   const valPlac = createRef<Txt>();
   const dots4 = createRef<Node>();
+  const dot2006 = createRef<Node>();
+  const dotX1 = createRef<Node>();
+  const dotX2 = createRef<Node>();
+  const year2006 = createRef<Txt>();
+  const year2011 = createRef<Txt>();
+  const year2012 = createRef<Txt>();
   const warnTri = createRef<Node>();
   const bottle = createRef<Node>();
+  const miniGrape = createRef<Node>();
+  const headline1 = createRef<Txt>();
+  const headline2 = createRef<Txt>();
+  const headline3 = createRef<Txt>();
+  const headline4 = createRef<Txt>();
+  const headline5 = createRef<Txt>();
+  const endLogo = createRef<Img>();
+  const endBrand = createRef<Txt>();
+  const endSite = createRef<Txt>();
 
   const weekBoxes: any[] = [];
   for (let i = 0; i < 12; i++) {
@@ -126,12 +141,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act1} opacity={0}>
       <Txt
+        ref={headline1}
         text={'NOT A FAT BURNER'}
         fontSize={62}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -720]}
+        position={[0, -690]}
+        opacity={0}
       />
       <Node ref={grapefruit} position={[0, -60]}>
         <Circle size={760} fill={PINK} />
@@ -165,12 +182,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act2} opacity={0}>
       <Txt
+        ref={headline2}
         text={'ONE TRIAL'}
         fontSize={54}
         fontWeight={600}
         fontFamily={FONT}
         fill={TEAL}
-        position={[0, -780]}
+        position={[0, -750]}
+        opacity={0}
       />
       <Txt
         ref={counter91}
@@ -228,12 +247,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act3} opacity={0}>
       <Txt
+        ref={headline3}
         text={'12 WEEKS LATER'}
         fontSize={54}
         fontWeight={600}
         fontFamily={FONT}
         fill={PINKLIGHT}
-        position={[0, -780]}
+        position={[0, -750]}
+        opacity={0}
       />
       <Txt
         text={'GRAPEFRUIT'}
@@ -302,12 +323,14 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act4} opacity={0}>
       <Txt
+        ref={headline4}
         text={'A NUDGE ONLY'}
         fontSize={62}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -720]}
+        position={[0, -690]}
+        opacity={0}
       />
       <Txt
         text={'EXTRA LOSS VS CONTROL'}
@@ -318,23 +341,23 @@ export default makeScene2D(function* (view) {
         position={[0, -480]}
       />
       <Node ref={dots4} position={[0, -140]}>
-        <Node position={[-320, 0]}>
+        <Node ref={dot2006} position={[-320, 0]} opacity={0} scale={0.92}>
           <Circle size={300} fill={TEAL} />
           <Txt text={'1.6'} fontSize={72} fontWeight={700} fontFamily={FONT} fill={WHITE} />
           <Txt text={'KG'} fontSize={40} fontWeight={700} fontFamily={FONT} fill={WHITE} position={[0, 80]} />
         </Node>
-        <Node position={[0, 0]}>
+        <Node ref={dotX1} position={[0, 0]} opacity={0} scale={0.92}>
           <Circle size={220} fill={PANEL} stroke={MUTED} lineWidth={4} />
           <Txt text={'x'} fontSize={90} fontWeight={700} fontFamily={FONT} fill={MUTED} />
         </Node>
-        <Node position={[320, 0]}>
+        <Node ref={dotX2} position={[320, 0]} opacity={0} scale={0.92}>
           <Circle size={220} fill={PANEL} stroke={MUTED} lineWidth={4} />
           <Txt text={'x'} fontSize={90} fontWeight={700} fontFamily={FONT} fill={MUTED} />
         </Node>
       </Node>
-      <Txt text={'2006'} fontSize={44} fontWeight={700} fontFamily={FONT} fill={WHITE} position={[-320, 140]} />
-      <Txt text={'2011'} fontSize={44} fontWeight={700} fontFamily={FONT} fill={MUTED} position={[0, 140]} />
-      <Txt text={'2012'} fontSize={44} fontWeight={700} fontFamily={FONT} fill={MUTED} position={[320, 140]} />
+      <Txt ref={year2006} text={'2006'} fontSize={44} fontWeight={700} fontFamily={FONT} fill={WHITE} position={[-320, 140]} opacity={0} />
+      <Txt ref={year2011} text={'2011'} fontSize={44} fontWeight={700} fontFamily={FONT} fill={MUTED} position={[0, 140]} opacity={0} />
+      <Txt ref={year2012} text={'2012'} fontSize={44} fontWeight={700} fontFamily={FONT} fill={MUTED} position={[320, 140]} opacity={0} />
       <Txt
         text={'later trials found no extra loss'}
         fontSize={42}
@@ -350,20 +373,22 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={act5} opacity={0}>
       <Txt
+        ref={headline5}
         text={'CHECK FIRST'}
         fontSize={62}
         fontWeight={700}
         fontFamily={FONT}
         fill={AMBER}
-        position={[0, -720]}
+        position={[0, -690]}
+        opacity={0}
       />
-      <Node ref={bottle} position={[-190, -60]}>
+      <Node ref={bottle} position={[-400, -60]} opacity={0}>
         <Rect width={300} height={430} radius={36} fill={WHITE} />
         <Rect width={210} height={90} radius={18} fill={AMBER} position={[0, -250]} />
         <Rect width={120} height={34} radius={17} fill={TEAL} position={[0, -60]} />
         <Rect width={120} height={34} radius={17} fill={TEAL} position={[0, 20]} />
       </Node>
-      <Node position={[300, -60]}>
+      <Node ref={miniGrape} position={[300, -60]}>
         <Circle size={360} fill={PINK} />
         <Circle size={300} fill={PINKLIGHT} />
         {[0, 45, 90, 135, 180, 225, 270, 315].map(a => (
@@ -412,22 +437,26 @@ export default makeScene2D(function* (view) {
   // ---------- end card ----------
   view.add(
     <Node ref={endCard} opacity={0}>
-      <Img src={'/img/logo.png'} width={420} height={90} position={[0, -320]} />
+      <Img ref={endLogo} src={'/img/logo.png'} width={420} height={90} position={[0, -290]} opacity={0} />
       <Txt
+        ref={endBrand}
         text={'WEIGHT INSIDER'}
         fontSize={72}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -160]}
+        position={[0, -130]}
+        opacity={0}
       />
       <Txt
+        ref={endSite}
         text={'weightinsider.com'}
         fontSize={60}
         fontWeight={600}
         fontFamily={FONT}
         fill={TEAL}
-        position={[0, -60]}
+        position={[0, -30]}
+        opacity={0}
       />
       <Txt
         text={'FOLLOW FOR THE NEXT NUMBER'}
@@ -481,7 +510,7 @@ export default makeScene2D(function* (view) {
     </Rect>,
   );
 
-  // ---------- timeline ----------
+  // ---------- timeline (durations UNCHANGED: af_heart narration) ----------
   yield* all(
     logo().opacity(1, 0.4),
     panel().position.y(785, 0.5, easeOutCubic),
@@ -489,7 +518,10 @@ export default makeScene2D(function* (view) {
   );
   act1().opacity(1);
   yield* all(
+    headline1().opacity(1, 0.5, easeOutCubic),
+    headline1().position.y(-720, 0.5, easeOutCubic),
     grapefruit().scale(1.08, T.s1, easeInOutSine),
+    grapefruit().rotation(12, T.s1, easeInOutSine),
     waitFor(T.s1),
   );
 
@@ -499,6 +531,8 @@ export default makeScene2D(function* (view) {
   act2().opacity(1);
   yield* swapCaption('Half a grapefruit, before each meal.');
   yield* all(
+    headline2().opacity(1, 0.5, easeOutCubic),
+    headline2().position.y(-780, 0.5, easeOutCubic),
     count91(91, 3, easeOutCubic),
     sequence(
       0.55,
@@ -507,6 +541,12 @@ export default makeScene2D(function* (view) {
       ),
     ),
     calendar().scale(1.04, T.s2, easeInOutSine),
+    // pulse the 91 counter as it lands
+    sequence(
+      3.2,
+      counter91().scale(1.08, 0.4, easeOutCubic),
+      counter91().scale(1, 0.4, easeOutCubic),
+    ),
     waitFor(T.s2),
   );
 
@@ -516,6 +556,8 @@ export default makeScene2D(function* (view) {
   act3().opacity(1);
   yield* swapCaption('1.3 kilos more than placebo.');
   yield* all(
+    headline3().opacity(1, 0.5, easeOutCubic),
+    headline3().position.y(-780, 0.5, easeOutCubic),
     sequence(
       0.4,
       all(
@@ -529,27 +571,64 @@ export default makeScene2D(function* (view) {
         placVal(0.3, 2.0, easeOutCubic),
       ),
     ),
+    // winner pulse: the grapefruit bar and value swell once the bars land
+    sequence(
+      5.4,
+      valGrape().scale(1.1, 0.4, easeOutCubic),
+      valGrape().scale(1, 0.4, easeOutCubic),
+    ),
+    sequence(
+      5.4,
+      barGrape().scale.y(1.15, 0.4, easeOutCubic),
+      barGrape().scale.y(1, 0.4, easeOutCubic),
+    ),
     // slow push-in keeps the frame moving during the bar hold
     act3().scale(1.04, T.s3, easeInOutSine),
     waitFor(T.s3),
   );
 
-  // HARD CUT to act 4
+  // HARD CUT to act 4: the three study dots pop in one by one
   bg().fill(BG4);
   act3().opacity(0);
   act4().opacity(1);
   yield* swapCaption('Later trials did not repeat it.');
   yield* all(
-    dots4().scale(1.05, T.s4, easeInOutSine),
+    headline4().opacity(1, 0.5, easeOutCubic),
+    headline4().position.y(-720, 0.5, easeOutCubic),
+    sequence(
+      0.4,
+      all(
+        dot2006().opacity(1, 0.3),
+        dot2006().scale(1, 0.3, easeOutCubic),
+        year2006().opacity(1, 0.3),
+      ),
+      all(
+        dotX1().opacity(1, 0.3),
+        dotX1().scale(1, 0.3, easeOutCubic),
+        year2011().opacity(1, 0.3),
+      ),
+      all(
+        dotX2().opacity(1, 0.3),
+        dotX2().scale(1, 0.3, easeOutCubic),
+        year2012().opacity(1, 0.3),
+      ),
+    ),
+    dots4().scale(1.03, T.s4, easeInOutSine),
     waitFor(T.s4),
   );
 
-  // HARD CUT to act 5
+  // HARD CUT to act 5: bottle slides in, mini grapefruit turns,
+  // warning triangle pulses
   bg().fill(BG5);
   act4().opacity(0);
   act5().opacity(1);
   yield* swapCaption('Some medicines clash with grapefruit.');
   yield* all(
+    headline5().opacity(1, 0.5, easeOutCubic),
+    headline5().position.y(-720, 0.5, easeOutCubic),
+    bottle().opacity(1, 0.4, easeOutCubic),
+    bottle().position.x(-190, 0.6, easeOutCubic),
+    miniGrape().rotation(20, T.s5, easeInOutSine),
     sequence(
       1.2,
       warnTri().scale(1.12, 1.2, easeInOutSine),
@@ -560,9 +639,26 @@ export default makeScene2D(function* (view) {
     waitFor(T.s5),
   );
 
-  // end card (hard cut back to navy)
+  // end card (hard cut back to navy): logo, brand and site stagger in
   bg().fill(BG1);
   act5().opacity(0);
   endCard().opacity(1, 0.4);
-  yield* waitFor(T.end);
+  yield* all(
+    sequence(
+      0.1,
+      all(
+        endLogo().opacity(1, 0.3, easeOutCubic),
+        endLogo().position.y(-320, 0.3, easeOutCubic),
+      ),
+      all(
+        endBrand().opacity(1, 0.3, easeOutCubic),
+        endBrand().position.y(-160, 0.3, easeOutCubic),
+      ),
+      all(
+        endSite().opacity(1, 0.3, easeOutCubic),
+        endSite().position.y(-60, 0.3, easeOutCubic),
+      ),
+    ),
+    waitFor(T.end),
+  );
 });

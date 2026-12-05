@@ -1,6 +1,7 @@
 import {
   Circle,
   Img,
+  Line,
   Node,
   Rect,
   Txt,
@@ -8,6 +9,7 @@ import {
 } from '@motion-canvas/2d';
 import {
   all,
+  createComputed,
   createRef,
   createSignal,
   delay,
@@ -74,17 +76,46 @@ export default makeScene2D(function* (view) {
 
   const sun1 = createRef<Node>();
   const sun5 = createRef<Node>();
+  const headline1 = createRef<Txt>();
 
   // scene 2 refs
   const cal = createSignal(0);
   const calNum = createRef<Txt>();
   const fillBar = createRef<Rect>();
+  const shineBar = createRef<Rect>();
   const weekStrip = createRef<Node>();
   const weekLabel = createRef<Txt>();
   const weekSquares = Array.from({length: 11}, () => createRef<Rect>());
 
-  // scene 3 refs
+  // scene 3 refs: chart points (same curve as the dots) + tracer
   const chartDots = Array.from({length: 12}, () => createRef<Circle>());
+  const chartPoints: [number, number][] = Array.from({length: 12}, (_, i) => {
+    const t = i / 11;
+    return [-400 + i * (800 / 11), 380 - 740 * Math.pow(t, 1.3)];
+  });
+  const traceT = createSignal(0);
+  const tracePos = createComputed(() => {
+    const t = traceT();
+    return [-400 + t * 800, 380 - 740 * Math.pow(t, 1.3)] as [number, number];
+  });
+  const tracer = createRef<Circle>();
+  const tracerGlow = createRef<Circle>();
+  const chartLine = createRef<Line>();
+
+  // scene 4a refs: shine sweep + bottom pill slide
+  const shineA = createRef<Rect>();
+  const pillA = createRef<Node>();
+
+  // scene 4b refs: pulse ring around the steps number
+  const ringB = createRef<Circle>();
+
+  // scene 4c refs: tracking dots already pop; add a check sweep
+  const checkC = createRef<Line>();
+
+  // end card refs: staggered slide-in for the title lines
+  const endTitle = createRef<Txt>();
+  const endBrand = createRef<Txt>();
+  const endSite = createRef<Txt>();
 
   // scene 4b refs
   const steps = createSignal(0);
@@ -124,12 +155,14 @@ export default makeScene2D(function* (view) {
       </Node>
       <Rect width={980} height={120} radius={24} fill={NAVY} opacity={0.55} position={[0, -620]} />
       <Txt
+        ref={headline1}
         text={'A LITTLE EACH WEEK'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -620]}
+        position={[0, -660]}
+        opacity={0}
       />
     </Node>,
   );
@@ -166,6 +199,15 @@ export default makeScene2D(function* (view) {
         offset={[-1, 0]}
         position={[-460, -80]}
         scale={[0, 1]}
+      />
+      <Rect
+        ref={shineBar}
+        width={70}
+        height={120}
+        fill={WHITE}
+        opacity={0.18}
+        rotation={15}
+        position={[-460, -80]}
       />
       <Txt
         text={'ONE KILO OF FAT'}
@@ -215,6 +257,15 @@ export default makeScene2D(function* (view) {
       />
       <Rect width={880} height={6} fill={MUTED} opacity={0.5} position={[0, 420]} />
       <Rect width={6} height={880} fill={MUTED} opacity={0.5} position={[-440, 0]} />
+      <Line
+        ref={chartLine}
+        points={chartPoints}
+        stroke={TEAL}
+        lineWidth={6}
+        opacity={0}
+      />
+      <Circle ref={tracerGlow} size={80} fill={TEAL} opacity={0} position={tracePos} />
+      <Circle ref={tracer} size={34} fill={WHITE} position={tracePos} opacity={0} />
       {chartDots.map((ref, i) => {
         const t = i / 11;
         const x = -400 + i * (800 / 11);
@@ -252,6 +303,15 @@ export default makeScene2D(function* (view) {
   view.add(
     <Node ref={beatA} opacity={0}>
       <Img ref={imgA} src={'/img/food.webp'} width={1080} height={1920} />
+      <Rect
+        ref={shineA}
+        width={180}
+        height={1920}
+        fill={WHITE}
+        opacity={0.1}
+        rotation={15}
+        position={[-700, 0]}
+      />
       <Rect width={980} height={130} radius={24} fill={NAVY} opacity={0.6} position={[0, -700]} />
       <Txt
         text={'PROTEIN'}
@@ -261,15 +321,17 @@ export default makeScene2D(function* (view) {
         fill={WHITE}
         position={[0, -700]}
       />
-      <Rect width={980} height={120} radius={24} fill={NAVY} opacity={0.6} position={[0, 640]} />
-      <Txt
-        text={'1.2 - 1.6 G PER KILO'}
-        fontSize={48}
-        fontWeight={700}
-        fontFamily={FONT}
-        fill={TEAL}
-        position={[0, 640]}
-      />
+      <Node ref={pillA} position={[0, 40]} opacity={0}>
+        <Rect width={980} height={120} radius={24} fill={NAVY} opacity={0.6} position={[0, 640]} />
+        <Txt
+          text={'1.2 - 1.6 G PER KILO'}
+          fontSize={48}
+          fontWeight={700}
+          fontFamily={FONT}
+          fill={TEAL}
+          position={[0, 640]}
+        />
+      </Node>
     </Node>,
   );
 
@@ -285,6 +347,16 @@ export default makeScene2D(function* (view) {
         fontFamily={FONT}
         fill={WHITE}
         position={[0, -700]}
+      />
+      <Circle
+        ref={ringB}
+        size={380}
+        fill={'transparent'}
+        stroke={TEAL}
+        lineWidth={6}
+        position={[0, -420]}
+        opacity={0}
+        scale={0.92}
       />
       <Txt
         text={() => Math.round(steps()).toLocaleString('en-US')}
@@ -309,6 +381,7 @@ export default makeScene2D(function* (view) {
           fill={AMBER}
           position={[-350 + i * 100, 40 + (i % 2) * 70]}
           opacity={0}
+          scale={0.92}
         />
       ))}
       <Txt
@@ -337,7 +410,7 @@ export default makeScene2D(function* (view) {
         fill={WHITE}
         position={[0, -700]}
       />
-      <Node position={[0, 560]}>
+      <Node position={[0, 470]}>
         {trackDots.map((ref, i) => (
           <Circle
             ref={ref}
@@ -345,17 +418,28 @@ export default makeScene2D(function* (view) {
             fill={TEAL}
             position={[-240 + i * 80, 0]}
             opacity={0}
+            scale={0.92}
           />
         ))}
       </Node>
-      <Rect width={980} height={120} radius={24} fill={NAVY} opacity={0.6} position={[0, 700]} />
+      <Line
+        ref={checkC}
+        points={[
+          [-240, 470],
+          [240, 470],
+        ]}
+        stroke={TEAL}
+        lineWidth={4}
+        opacity={0}
+      />
+      <Rect width={980} height={120} radius={24} fill={NAVY} opacity={0.6} position={[0, 600]} />
       <Txt
         text={'EVERY DAY'}
         fontSize={48}
         fontWeight={700}
         fontFamily={FONT}
         fill={TEAL}
-        position={[0, 700]}
+        position={[0, 600]}
       />
     </Node>,
   );
@@ -379,28 +463,34 @@ export default makeScene2D(function* (view) {
       <Rect width={1080} height={1920} fill={NAVY} opacity={0.45} />
       <Img src={'/img/logo.png'} width={420} height={90} position={[0, -560]} />
       <Txt
+        ref={endTitle}
         text={'HOLD THE LOSS'}
         fontSize={80}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -380]}
+        position={[0, -350]}
+        opacity={0}
       />
       <Txt
+        ref={endBrand}
         text={'WEIGHT INSIDER'}
         fontSize={64}
         fontWeight={700}
         fontFamily={FONT}
         fill={WHITE}
-        position={[0, -220]}
+        position={[0, -190]}
+        opacity={0}
       />
       <Txt
+        ref={endSite}
         text={'weightinsider.com'}
         fontSize={56}
         fontWeight={600}
         fontFamily={FONT}
         fill={TEAL}
-        position={[0, -120]}
+        position={[0, -90]}
+        opacity={0}
       />
       <Txt
         text={'Follow for the next number.'}
@@ -462,20 +552,23 @@ export default makeScene2D(function* (view) {
     </Rect>,
   );
 
-  // ---------- timeline ----------
+  // ---------- timeline (durations UNCHANGED: af_heart narration) ----------
   yield* all(
     logo().opacity(1, 0.4),
     panel().position.y(785, 0.5, easeOutCubic),
     panel().opacity(1, 0.4),
   );
 
-  // scene 1 (S1): sunrise push-in + headline already visible
+  // scene 1 (S1): headline slides in, sunrise push-in + gentle breathe
   yield* all(
+    headline1().opacity(1, 0.5, easeOutCubic),
+    headline1().position.y(-620, 0.5, easeOutCubic),
     sun1().scale(1.08, S1, easeInOutSine),
     waitFor(S1),
   );
 
-  // hard cut to scene 2 (S2): calorie bar fills, count-up 0 -> 7,700
+  // hard cut to scene 2 (S2): calorie bar fills with a shine sweep,
+  // count-up 0 -> 7,700, then the week strip lands and the number pulses
   yield* all(
     cut(scene1, scene2),
     swapCaption('A little each day adds up.'),
@@ -483,9 +576,10 @@ export default makeScene2D(function* (view) {
   yield* all(
     cal(7700, S2 - 2.5, easeOutCubic),
     fillBar().scale.x(1, S2 - 2.5, easeOutCubic),
+    shineBar().position.x(460, S2 - 2.5, easeOutCubic),
     waitFor(S2 - 2.5),
   );
-  // week strip: 11 squares flip in, then WEEK 11 label
+  // week strip: 11 squares flip in, then WEEK 11 label; number + bar pulse
   yield* all(
     weekStrip().opacity(1, 0.2),
     sequence(
@@ -493,10 +587,21 @@ export default makeScene2D(function* (view) {
       ...weekSquares.map(ref => ref().opacity(1, 0.12)),
     ),
     delay(1.6, weekLabel().opacity(1, 0.3)),
+    sequence(
+      0.3,
+      calNum().scale(1.06, 0.4, easeOutCubic),
+      calNum().scale(1, 0.4, easeOutCubic),
+    ),
+    sequence(
+      0.3,
+      fillBar().scale.y(1.12, 0.4, easeOutCubic),
+      fillBar().scale.y(1, 0.4, easeOutCubic),
+    ),
     waitFor(2.5),
   );
 
-  // hard cut to scene 3 (S3): line creeps up, dot by dot
+  // hard cut to scene 3 (S3): line draws itself, tracer travels the curve,
+  // dots pop in one by one behind it
   yield* all(
     cut(scene2, scene3),
     swapCaption('100 calories at a time.'),
@@ -506,6 +611,10 @@ export default makeScene2D(function* (view) {
       0.32,
       ...chartDots.map(ref => ref().opacity(1, 0.2)),
     ),
+    chartLine().opacity(0.5, 1.0, easeOutCubic),
+    tracer().opacity(1, 0.3),
+    tracerGlow().opacity(0.3, 0.3),
+    traceT(1, S3, easeInOutSine),
     waitFor(S3),
   );
 
@@ -516,32 +625,47 @@ export default makeScene2D(function* (view) {
   );
   yield* all(
     imgA().scale(1.07, BEAT, easeInOutSine),
+    shineA().position.x(700, BEAT, easeOutCubic),
+    pillA().opacity(1, 0.4, easeOutCubic),
+    pillA().position.y(0, 0.5, easeOutCubic),
     waitFor(BEAT),
   );
 
-  // hard cut to beat B: steps counter 0 -> 10,000
+  // hard cut to beat B: steps counter 0 -> 10,000, dots pop, ring pulses
   yield* cut(beatA, beatB);
   yield* all(
     steps(10000, BEAT - 0.3, easeOutCubic),
     sequence(
       0.22,
-      ...stepDots.map(ref => ref().opacity(1, 0.15)),
+      ...stepDots.map(ref =>
+        all(ref().opacity(1, 0.15), ref().scale(1, 0.15, easeOutCubic)),
+      ),
+    ),
+    ringB().opacity(0.9, 0.4, easeOutCubic),
+    ringB().scale(1, 0.4, easeOutCubic),
+    sequence(
+      1.2,
+      ringB().scale(1.05, 0.5, easeInOutSine),
+      ringB().scale(1, 0.5, easeInOutSine),
     ),
     waitFor(BEAT),
   );
 
-  // hard cut to beat C: tracking journal + daily dots
+  // hard cut to beat C: tracking journal + daily dots pop, line connects them
   yield* cut(beatB, beatC);
   yield* all(
     imgC().scale(1.06, BEAT, easeInOutSine),
     sequence(
       0.25,
-      ...trackDots.map(ref => ref().opacity(1, 0.15)),
+      ...trackDots.map(ref =>
+        all(ref().opacity(1, 0.15), ref().scale(1, 0.15, easeOutCubic)),
+      ),
     ),
+    checkC().opacity(0.6, 0.8, easeOutCubic),
     waitFor(BEAT),
   );
 
-  // hard cut to end card (S5): panel out, end card in
+  // hard cut to end card (S5): title lines stagger in over the sunrise
   yield* all(
     cut(beatC, endCard),
     panel().opacity(0, 0.2),
@@ -549,6 +673,21 @@ export default makeScene2D(function* (view) {
   );
   yield* all(
     sun5().scale(1.08, S5, easeInOutSine),
+    sequence(
+      0.15,
+      all(
+        endTitle().opacity(1, 0.4, easeOutCubic),
+        endTitle().position.y(-380, 0.4, easeOutCubic),
+      ),
+      all(
+        endBrand().opacity(1, 0.4, easeOutCubic),
+        endBrand().position.y(-220, 0.4, easeOutCubic),
+      ),
+      all(
+        endSite().opacity(1, 0.4, easeOutCubic),
+        endSite().position.y(-120, 0.4, easeOutCubic),
+      ),
+    ),
     waitFor(S5),
   );
 
