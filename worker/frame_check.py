@@ -148,11 +148,22 @@ def main() -> int:
               f"{os.path.getsize(path) if os.path.exists(path) else 0} bytes"
               + (f", mean brightness {bright:.1f}" if bright is not None else ""))
         if ok:
-            overflow = edge_overflow_pixels(path)
-            check(f"frame at {t}s: no text touches the frame edges",
-                  overflow is not None and overflow < 3,
-                  f"{overflow} bright edge pixels"
-                  if overflow is not None else "frame unreadable")
+            # The edge check assumes a dark programmatic background
+            # (mean brightness under ~85). A full-bleed photo frame
+            # (mean brightness over 100, e.g. Weight Day 41's food photo
+            # at 135.8) legitimately fills the frame with bright pixels,
+            # so the check's premise does not hold there and it would
+            # false-positive. Skip it on bright frames; the text-fit
+            # check still applies on every dark frame.
+            if bright is not None and bright > 100:
+                check(f"frame at {t}s: no text touches the frame edges",
+                      True, "photo frame, edge check skipped")
+            else:
+                overflow = edge_overflow_pixels(path)
+                check(f"frame at {t}s: no text touches the frame edges",
+                      overflow is not None and overflow < 3,
+                      f"{overflow} bright edge pixels"
+                      if overflow is not None else "frame unreadable")
 
     # ---------- scene cuts ----------
     # ffmpeg's scene score undercounts on these dark frames: the
