@@ -54,9 +54,15 @@ def edge_overflow_pixels(path):
 
     Headlines and captions are white (luminance 255); the background
     is dark and the decorative graphics are dim (luminance under
-    200), so anything over 200 in the outer 6 px columns is text
-    (or a graphic) running off the frame. Rows 150..780 skip the
-    top-left logo zone and the bottom caption panel zone. Returns
+    40), so anything over 150 in the outer 6 px columns is text
+    (or a graphic) running off the frame. The threshold is 150, not
+    200: the orange accent borders sit near luminance 165, and the
+    old 200 threshold missed the clipped act-3 boxes entirely (48
+    edge pixels over 150, 0 over 200). Rows 150..1000 skip the
+    top-left logo zone and the bottom caption panel zone, and reach
+    low enough to catch mid-frame graphics clipped at the edges
+    (the act-3 boxes in the smoke test sat at rows 770..990 and the
+    old 150..780 band missed their top borders). Returns
     the count, or None when the frame cannot be read.
     """
     try:
@@ -64,9 +70,9 @@ def edge_overflow_pixels(path):
         import numpy as np
 
         img = np.asarray(Image.open(path).convert("L"))
-        band = img[150:780, :]
-        left = (band[:, :6] > 200).sum()
-        right = (band[:, -6:] > 200).sum()
+        band = img[150:1000, :]
+        left = (band[:, :6] > 150).sum()
+        right = (band[:, -6:] > 150).sum()
         return int(left + right)
     except Exception:
         return None

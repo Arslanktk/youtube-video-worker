@@ -149,7 +149,12 @@ scene files and pick the panel as a darker shade of the background.
 - Text fit: no headline or caption may run off the frame. Measure
   headlines with PIL against the real Poppins TTFs; the worker fits
   captions and the end card and fails the job if any bright text
-  touches the frame edges.
+  touches the frame edges. Never build a row of Node-wrapped
+  Rect+Txt children with a Motion Canvas Layout: the Layout flattens
+  them into one row, so the texts land beside their boxes and the row
+  runs off both frame edges (this broke the example scene's act-3
+  boxes in smoke test 47536647845). Give every box, number and
+  separator an explicit position instead.
 
 ## What the worker returns
 
