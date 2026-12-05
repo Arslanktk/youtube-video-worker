@@ -1,0 +1,1 @@
+{"compilerOptions":{"allowSyntheticDefaultImports":true,"esModuleInterop":true,"forceConsistentCasingInFileNames":true,"isolatedModules":true,"jsx":"react-jsx","jsxImportSource":"@motion-canvas/2d/lib","module":"ESNext","moduleResolution":"bundler","skipLibCheck":true,"strict":false,"target":"ES2020"},"include":["src"]}

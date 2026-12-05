@@ -1,0 +1,19 @@
+# Downloaded models, build outputs, runtime state. Nothing here is
+# needed to rebuild the system; the workflow (or setup.sh) recreates it.
+node_modules/
+worker/venv/
+models/kokoro/*.onnx
+models/kokoro/*.bin
+render/node_modules/
+render/output/
+render/src/job-data.ts
+render/src/project.meta
+render/src/scenes/worker-scene.tsx
+out/
+work/
+*.log
+*.out
+worker.out
+vite.log
+.DS_Store
+__pycache__/

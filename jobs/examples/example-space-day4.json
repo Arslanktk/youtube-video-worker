@@ -1,0 +1,145 @@
+{
+  "_note": "Space and Maths Day 4, re-expressed for the video worker. Content is the real Day 4 upload package (title, description, tags, thumbnail text and prompts, narration script). Two differences from the original render: the original was rendered with explainroo and Kokoro am_adam; this job uses the Motion Canvas worker template and the approved am_fenrir voice (switch from Day 4). Same words, same numbers, same facts.",
+  "brand": {
+    "accent": "#F59E0B",
+    "background": "#1B1440",
+    "panel": "#241B4D"
+  },
+  "channel": "Space and Maths",
+  "description": "The Sun is 109 times wider than Earth, so about 1.3 million Earths would fit inside it by volume.\n\nThe Sun is 1,392,700 kilometres wide. Earth is only 12,742 kilometres wide. Divide them and you get 109, so 109 Earths line up across the Sun.\n\nBut width is only one direction. Volume grows with the cube, so 109 times 109 times 109 is about 1.3 million.\n\nCheck it with the volumes. The Sun holds 1,412,000 trillion cubic kilometres and Earth holds 1.083 trillion. Divide them and you get 1.3 million again.\n\nSo the Sun is not 109 times bigger. By volume, it is 1.3 million times bigger.\n\nSources: Sun diameter 1,392,700 km, Earth diameter 12,742 km, ratio 109.3; 109.3 cubed = 1,305,751; NASA fact sheet volume ratio 1,300,000 (Sun 1,412,000 x 10^12 km3, Earth 1.083 x 10^12 km3).\n\n#SpaceAndMaths #Sun #Space",
+  "endCard": {
+    "line": "New Shorts every day",
+    "title": "Space and Maths"
+  },
+  "hashtags": [
+    "#SpaceAndMaths",
+    "#Sun",
+    "#Space"
+  ],
+  "job_id": "example-space-day4",
+  "logo": "logo-space-and-maths.png",
+  "logoWidth": 120,
+  "narration": [
+    {
+      "id": "s1",
+      "text": "1,300,000 Earths fit inside the Sun. Here is the maths behind it."
+    },
+    {
+      "id": "s2",
+      "text": "The Sun is 1,392,700 kilometres wide, and Earth is 12,742. Divide them and you get 109. So 109 Earths line up across the Sun."
+    },
+    {
+      "id": "s3",
+      "text": "But width is only one direction. Volume grows with the cube. So 109 times 109 times 109 is about 1.3 million."
+    },
+    {
+      "id": "s4",
+      "text": "Check it with the volumes. The Sun holds 1,412,000 trillion cubic kilometres, Earth holds 1.083 trillion. Divide them, and you get 1.3 million again."
+    },
+    {
+      "id": "s5",
+      "text": "So the Sun is not 109 times bigger. By volume, it is 1.3 million times bigger."
+    }
+  ],
+  "scenes": [
+    {
+      "bigNumber": "1,300,000",
+      "caption": "1.3 million Earths fit inside the Sun",
+      "headline": "1,300,000 Earths fit inside the Sun",
+      "id": "opening",
+      "image": null,
+      "stats": []
+    },
+    {
+      "caption": "The Sun is 109 times wider than Earth",
+      "headline": "109 Earths across the Sun",
+      "id": "width",
+      "image": null,
+      "stats": [
+        {
+          "label": "1,392,700 km",
+          "sub": "Sun wide"
+        },
+        {
+          "label": "12,742 km",
+          "sub": "Earth wide"
+        },
+        {
+          "label": "109",
+          "sub": "Earths across"
+        }
+      ]
+    },
+    {
+      "caption": "109 times 109 times 109 is about 1.3 million",
+      "headline": "Volume grows with the cube",
+      "id": "cube",
+      "image": null,
+      "stats": [
+        {
+          "label": "109 x 109 x 109",
+          "sub": "is about 1.3 million"
+        }
+      ]
+    },
+    {
+      "caption": "Divide them, and you get 1.3 million again",
+      "headline": "Check it with the volumes",
+      "id": "volume",
+      "image": null,
+      "stats": [
+        {
+          "label": "1,412,000 trillion",
+          "sub": "cubic km in the Sun"
+        },
+        {
+          "label": "1.083 trillion",
+          "sub": "cubic km in Earth"
+        },
+        {
+          "label": "1.3 million",
+          "sub": "again"
+        }
+      ]
+    },
+    {
+      "caption": "The Sun is not 109 times bigger. By volume, it is 1.3 million times bigger.",
+      "headline": "1.3 million times bigger, by volume",
+      "id": "payoff",
+      "image": null,
+      "stats": [],
+      "subline": "BY VOLUME"
+    }
+  ],
+  "settings": {
+    "audience": "Not made for kids",
+    "category": "Education",
+    "channel": "Space and Maths (@SpaceAndMaths)",
+    "disclosure": "Yes - altered / synthetic content. Original programmatic graphics and synthetic voice (Kokoro TTS). No real footage is claimed anywhere.",
+    "language": "English",
+    "visibility": "Public"
+  },
+  "sources": [
+    "NASA NSSDC Venus-Earth-Sun Fact Sheet: Sun diameter 1,392,000 km, Earth 12,742 km, diameter ratio 109, volume ratio 1,300,000.",
+    "BBC Sky at Night Magazine: Sun volume 1,412,000 x 10^12 km3, Earth 1.083 x 10^12 km3, 1.3 million Earths to fill the Sun by volume."
+  ],
+  "tags": [
+    "sun size",
+    "solar system",
+    "space maths",
+    "how big is the sun",
+    "1.3 million earths",
+    "sun vs earth",
+    "volume",
+    "space and maths"
+  ],
+  "thumbnail_prompts": [
+    "Cinematic vertical 9:16 illustration of a giant glowing golden Sun filling the upper half of the frame with a tiny blue Earth beside it for scale, deep violet space background with faint stars, bold white text in the centre reading \"109 WIDE\", no faces, no logos, no watermark, original artwork only.",
+    "Vertical 9:16 space illustration, huge radiant Sun on the left and a row of small Earth globes lined up across its face, dark violet background, bold yellow text in the middle reading \"109 WIDE\", clean, cinematic, no faces, no logos, no watermark.",
+    "Vertical 9:16 infographic-style illustration of the Sun as a giant golden sphere with 1,300,000 tiny Earth dots packed inside it, deep violet background, bold white text centred reading \"109 WIDE\", no faces, no logos, no watermark, original artwork only."
+  ],
+  "thumbnail_text": "109 WIDE",
+  "title": "1,300,000 Earths Fit Inside the Sun",
+  "voice": "am_fenrir",
+  "voice_speed": 1.0
+}
